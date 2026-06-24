@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "校园报修系统主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "校园报修系统入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "校园报修"
+    },
+    {
+      "name": "read_image_reason",
+      "value": "用于选择和上传报修图片"
+    }
+  ]
+}

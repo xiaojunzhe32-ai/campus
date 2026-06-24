@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.campusrepair.mapper.KnowledgeMapper">
+
+    <!-- 根据关键词模糊搜索 -->
+    <select id="searchByKeyword" resultType="com.example.campusrepair.entity.Knowledge">
+        SELECT * FROM repair_knowledge
+        WHERE status = 1
+        AND (
+            question LIKE CONCAT('%', #{keyword}, '%')
+            OR keywords LIKE CONCAT('%', #{keyword}, '%')
+            OR category LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY helpful_count DESC, view_count DESC
+        LIMIT 5
+    </select>
+</mapper>

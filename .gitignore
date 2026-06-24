@@ -1,0 +1,56 @@
+# Node.js
+node_modules/
+dist/
+npm-debug.log*
+
+# Java/Spring Boot
+target/
+*.class
+*.jar
+*.war
+*.log
+.settings/
+.project
+.classpath
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.local
+*.secret
+
+# Config files with secrets
+**/application.yml
+**/application.properties
+
+# Uploads directory (user uploaded files)
+uploads/
+
+# Build outputs
+build/
+*.apk
+*.aab
+
+# Dependencies
+oh_modules/
+hvigorw
+hvigorw.bat
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Misc
+*.tmp
+*.temp
+.cache/

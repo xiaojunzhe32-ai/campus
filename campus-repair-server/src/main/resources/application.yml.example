@@ -1,0 +1,77 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: campus-repair-server
+
+  # 解决Swagger与Spring Boot 2.6+兼容性问题
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/campus_repair?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: your_username
+    password: your_password
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+      pool-name: CampusRepairHikariPool
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.campusrepair.entity
+  global-config:
+    db-config:
+      id-type: auto
+    banner: false
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:your_jwt_secret_key_here}
+  expiration: 604800000  # 7天 (毫秒)
+  header: Authorization
+  prefix: Bearer
+
+# AI通义千问配置
+ai:
+  qwen:
+    api-key: ${QWEN_API_KEY:your_qwen_api_key_here}
+    model: qwen-turbo
+    base-url: https://dashscope.aliyuncs.com/api/v1
+    max-tokens: 500
+
+# 文件上传配置
+file:
+  upload-path: ./uploads/
+  image-url-prefix: /uploads/
+
+# Swagger配置
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+    auto-startup: true
+
+# 日志配置
+logging:
+  level:
+    com.example.campusrepair: DEBUG
+    com.baomidou.mybatisplus: DEBUG

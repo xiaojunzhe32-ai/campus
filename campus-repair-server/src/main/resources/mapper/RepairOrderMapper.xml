@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.campusrepair.mapper.RepairOrderMapper">
+
+    <!-- 分页查询用户的报修单 -->
+    <select id="findUserOrders" resultType="com.example.campusrepair.entity.RepairOrder">
+        SELECT * FROM repair_order
+        WHERE user_id = #{userId} AND is_deleted = 0
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 分页查询维修员的任务 -->
+    <select id="findStaffTasks" resultType="com.example.campusrepair.entity.RepairOrder">
+        SELECT * FROM repair_order
+        WHERE assignee_id = #{assigneeId} AND is_deleted = 0
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+    <!-- 统计用户各状态工单数量 - 使用SQL聚合优化 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT
+            SUM(1) as total,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN status IN (1, 2) THEN 1 ELSE 0 END) as processing,
+            SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) as completed,
+            SUM(CASE WHEN status = 4 THEN 1 ELSE 0 END) as closed
+        FROM repair_order
+        WHERE user_id = #{userId} AND is_deleted = 0
+    </select>
+
+    <!-- 统计维修员各状态任务数量 - 使用SQL聚合优化 -->
+    <select id="countByStatusForStaff" resultType="java.util.Map">
+        SELECT
+            SUM(1) as total,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN status IN (1, 2) THEN 1 ELSE 0 END) as processing,
+            SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) as completed
+        FROM repair_order
+        WHERE assignee_id = #{staffId} AND is_deleted = 0
+    </select>
+
+    <!-- 查询工单详情（关联查询优化N+1问题） -->
+    <select id="selectOrderDetailById" resultType="java.util.Map">
+        SELECT
+            o.*,
+            c.name as categoryName,
+            u.real_name as userName,
+            u.phone as userPhone,
+            s.real_name as staffName
+        FROM repair_order o
+        LEFT JOIN repair_category c ON o.category_id = c.id
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN sys_user s ON o.assignee_id = s.id
+        WHERE o.id = #{orderId} AND o.is_deleted = 0
+    </select>
+
+    <!-- 统计各分类工单数量 -->
+    <select id="countByCategory" resultType="java.util.Map">
+        SELECT
+            c.name as category,
+            COUNT(*) as count
+        FROM repair_order o
+        LEFT JOIN repair_category c ON o.category_id = c.id
+        WHERE o.is_deleted = 0
+        GROUP BY o.category_id, c.name
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各位置工单数量 -->
+    <select id="countByLocation" resultType="java.util.Map">
+        SELECT
+            dormitory as location,
+            COUNT(*) as count
+        FROM repair_order
+        WHERE is_deleted = 0
+        GROUP BY dormitory
+        ORDER BY count DESC
+        LIMIT 10
+    </select>
+
+    <!-- 分页查询所有工单(管理员) -->
+    <select id="findAllOrders" resultType="java.util.Map">
+        SELECT
+            o.id,
+            o.order_no,
+            o.title,
+            o.dormitory,
+            o.room_number,
+            o.priority,
+            o.status,
+            o.create_time,
+            o.complete_time,
+            c.name as categoryName,
+            u.real_name as userName,
+            u.phone as userPhone,
+            s.real_name as staffName
+        FROM repair_order o
+        LEFT JOIN repair_category c ON o.category_id = c.id
+        LEFT JOIN sys_user u ON o.user_id = u.id
+        LEFT JOIN sys_user s ON o.assignee_id = s.id
+        WHERE o.is_deleted = 0
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        <if test="categoryId != null">
+            AND o.category_id = #{categoryId}
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 统计所有工单各状态数量(管理员) -->
+    <select id="countAllByStatus" resultType="java.util.Map">
+        SELECT
+            SUM(1) as total,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN status IN (1, 2) THEN 1 ELSE 0 END) as processing,
+            SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) as completed
+        FROM repair_order
+        WHERE is_deleted = 0
+    </select>
+</mapper>

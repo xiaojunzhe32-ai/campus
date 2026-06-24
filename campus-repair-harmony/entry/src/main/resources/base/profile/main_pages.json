@@ -1,0 +1,18 @@
+{
+  "src": [
+    "pages/Login",
+    "pages/Home",
+    "pages/CreateOrder",
+    "pages/OrderList",
+    "pages/OrderDetail",
+    "pages/TaskList",
+    "pages/TaskDetail",
+    "pages/AiAssistant",
+    "pages/Knowledge",
+    "pages/NotificationList",
+    "pages/UserManage",
+    "pages/DataAnalysis",
+    "pages/CategoryManage",
+    "pages/OrderManage"
+  ]
+}
